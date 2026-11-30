@@ -216,10 +216,10 @@ El merge del código **no** cierra una feature. La definición completa está en
 ### 👉 Foco actual
 
 **En producción:** <https://casa-os-mauve.vercel.app> (Vercel + Neon). CI de `main` verde.
-**En curso:** cierre documental de `seguridad-operativa` (Fase 1 del roadmap de
-auditoría total, PR de cierre en curso).
-**Siguiente:** rendimiento (Fase 2) tras merge del cierre. Última entrega:
-Seguridad operativa (PR #65, mergeado, CI verde).
+**En curso:** implementación de `rendimiento` (Fase 2 del roadmap de auditoría
+total) en rama `perf/rendimiento`.
+**Siguiente:** cierre documental tras merge. Última entrega: Seguridad operativa
+(PRs #65/#66, mergeados, CI verde).
 
 ## Registro de features
 

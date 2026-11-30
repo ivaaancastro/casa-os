@@ -3,7 +3,8 @@
 import { useState } from 'react';
 import { NotesSidebar } from './NotesSidebar';
 import { NotesList } from './NotesList';
-import { NoteEditor } from './NoteEditor';
+import dynamic from 'next/dynamic';
+const NoteEditor = dynamic(() => import('./NoteEditor').then((m) => m.NoteEditor), { ssr: false, loading: () => <div className="flex flex-1 items-center justify-center text-sm text-ash">Cargando editor…</div> });
 import type { FolderFilter } from '@/lib/utils/note-filter';
 import type { Note } from '@/types/note';
 

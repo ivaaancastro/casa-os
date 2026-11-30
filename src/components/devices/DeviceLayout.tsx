@@ -135,6 +135,14 @@ export function DeviceLayout({ devices, owners, currentUserRole }: DeviceLayoutP
     ? devices.find((device) => device.id === editingId) ?? null
     : null;
 
+  if (isMobile === null) {
+    return (
+      <div className="space-y-6" aria-busy="true">
+        <div className="h-24 animate-pulse bg-pearl" />
+      </div>
+    );
+  }
+
   return (
     <div className="space-y-6">
       {error && (

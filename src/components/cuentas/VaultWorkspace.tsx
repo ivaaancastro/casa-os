@@ -18,12 +18,13 @@ import {
   type DecryptedAccount,
 } from './account-crypto';
 import { filterAccounts, type LoadedAccount } from './search';
-import { AccountDialog } from './AccountDialog';
+import dynamic from 'next/dynamic';
 import { VaultApiError, errorMessage, vaultFetch } from './api';
-import { ShareDialog } from './ShareDialog';
 import type { VaultSession } from './session';
 import { Alert, Button, Spinner } from './ui';
-import { VaultSettings } from './VaultSettings';
+const AccountDialog = dynamic(() => import('./AccountDialog').then((m) => m.AccountDialog), { ssr: false });
+const ShareDialog = dynamic(() => import('./ShareDialog').then((m) => m.ShareDialog), { ssr: false });
+const VaultSettings = dynamic(() => import('./VaultSettings').then((m) => m.VaultSettings), { ssr: false });
 
 type VaultBlob = NonNullable<VaultStatusResponse['vault']>;
 

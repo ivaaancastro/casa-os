@@ -20,6 +20,7 @@ export default async function NotasPage() {
       },
     },
     orderBy: { createdAt: 'desc' },
+    take: 100,
   });
 
   return (

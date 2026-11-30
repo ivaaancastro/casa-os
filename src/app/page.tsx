@@ -26,7 +26,7 @@ export default async function Home() {
   const session = await getServerSession(authOptions);
   if (!session?.user) redirect('/auth/login');
 
-  const [notes, events, devices] = await Promise.all([
+  const [notes, events, totalDeviceCount, onlineCount, lastSeenAgg] = await Promise.all([
     prisma.note.findMany({
       take: 4,
       orderBy: { updatedAt: 'desc' },
@@ -38,17 +38,13 @@ export default async function Home() {
       orderBy: { start: 'asc' },
       select: { id: true, title: true, start: true, allDay: true },
     }),
-    prisma.device.findMany({
-      select: { online: true, lastSeen: true },
-    }),
+    prisma.device.count(),
+    prisma.device.count({ where: { online: true } }),
+    prisma.device.aggregate({ _max: { lastSeen: true } }),
   ]);
 
-  const onlineCount = devices.filter((d) => d.online).length;
-  const totalDevices = devices.length;
-  const lastSeen = devices
-    .map((d) => d.lastSeen)
-    .filter((d): d is Date => !!d)
-    .sort((a, b) => b.getTime() - a.getTime())[0];
+  const totalDevices = totalDeviceCount;
+  const lastSeen = lastSeenAgg._max.lastSeen ?? null;
 
   const quickActions = [
     { label: 'Nueva nota', href: '/notas', accent: true },

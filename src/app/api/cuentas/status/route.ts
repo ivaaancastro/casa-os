@@ -37,23 +37,22 @@ export async function GET(request: NextRequest) {
     }),
   ]);
 
-  const recovery = vault
-    ? await prisma.vaultRecovery.findUnique({
-        where: { userId: user.id },
-        select: { updatedAt: true },
-      })
-    : null;
-
-  const shares = vault
-    ? await prisma.vaultRecoveryShare.findMany({
-        where: { OR: [{ ownerId: user.id }, { contactId: user.id }] },
-        orderBy: { createdAt: 'desc' },
-        include: {
-          owner: { select: { name: true, email: true } },
-          contact: { select: { name: true, email: true } },
-        },
-      })
-    : [];
+  const [recovery, shares] = vault
+    ? await Promise.all([
+        prisma.vaultRecovery.findUnique({
+          where: { userId: user.id },
+          select: { updatedAt: true },
+        }),
+        prisma.vaultRecoveryShare.findMany({
+          where: { OR: [{ ownerId: user.id }, { contactId: user.id }] },
+          orderBy: { createdAt: 'desc' },
+          include: {
+            owner: { select: { name: true, email: true } },
+            contact: { select: { name: true, email: true } },
+          },
+        }),
+      ])
+    : [null, []];
 
   const contacts: VaultContactSummary[] = shares.map((share) => ({
     id: share.id,

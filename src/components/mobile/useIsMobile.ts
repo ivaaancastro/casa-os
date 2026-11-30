@@ -14,8 +14,10 @@ const useIsomorphicLayoutEffect =
  * Fuente única de verdad para Notas, Calendario y el resto de vistas móviles:
  * montar un solo árbol por breakpoint evita ids duplicados y editores dobles.
  */
-export function useIsMobile(): boolean {
-  const [isMobile, setIsMobile] = useState(false);
+export function useIsMobile(): boolean | null {
+  // `null` hasta hidratar: evita renderizar el árbol de escritorio en el
+  // primer paint móvil y el doble montaje posterior (R11).
+  const [isMobile, setIsMobile] = useState<boolean | null>(null);
 
   useIsomorphicLayoutEffect(() => {
     const mql = window.matchMedia(QUERY);

@@ -13,6 +13,8 @@ export async function GET(request: NextRequest) {
     const query = listNotesSchema.parse({
       type: searchParams.get('type') ?? undefined,
       completed: searchParams.get('completed') ?? undefined,
+      take: searchParams.get('take') ?? undefined,
+      cursor: searchParams.get('cursor') ?? undefined,
     });
 
     const where: Record<string, unknown> = {};
@@ -27,9 +29,15 @@ export async function GET(request: NextRequest) {
         },
       },
       orderBy: { createdAt: 'desc' },
+      take: query.take + 1,
+      ...(query.cursor ? { cursor: { id: query.cursor }, skip: 1 } : {}),
     });
 
-    return NextResponse.json({ notes });
+    const hasMore = notes.length > query.take;
+    const page = hasMore ? notes.slice(0, query.take) : notes;
+    const nextCursor = hasMore ? page[page.length - 1]?.id ?? null : null;
+
+    return NextResponse.json({ notes: page, nextCursor });
   } catch (error) {
     if (error instanceof Error && error.name === 'ZodError') {
       return NextResponse.json({ error: 'Parametros invalidos' }, { status: 400 });

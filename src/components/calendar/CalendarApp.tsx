@@ -19,7 +19,9 @@ import {
 } from '@/lib/utils/calendar';
 import { CalendarDesktopView } from './CalendarDesktopView';
 import { CalendarMobileView } from './CalendarMobileView';
-import { EventPanel, type EventPanelState } from './EventPanel';
+import dynamic from 'next/dynamic';
+import type { EventPanelState } from './EventPanel';
+const EventPanel = dynamic(() => import('./EventPanel').then((m) => m.EventPanel), { ssr: false });
 import { ReminderPanel } from './ReminderPanel';
 import type { CalendarMember, CalendarViewMode } from './types';
 
@@ -186,6 +188,14 @@ export function CalendarApp({ members, currentUser }: CalendarAppProps) {
   function handleDeleted() {
     setPanel(null);
     setRefreshKey((key) => key + 1);
+  }
+
+  if (isMobile === null) {
+    return (
+      <div className="space-y-6" aria-busy="true">
+        <div className="h-24 animate-pulse bg-pearl" />
+      </div>
+    );
   }
 
   if (!anchor || !today || !range) {

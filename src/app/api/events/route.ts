@@ -19,10 +19,19 @@ export async function GET(request: NextRequest) {
 
   try {
     const { searchParams } = new URL(request.url);
-    const query = listEventsQuerySchema.parse({
-      from: searchParams.get('from') ?? undefined,
-      to: searchParams.get('to') ?? undefined,
-    });
+    const fromParam = searchParams.get('from') ?? undefined;
+    const toParam = searchParams.get('to') ?? undefined;
+
+    // Rango por defecto si no se indican (últimos 30 días + próximos 90).
+    let from = fromParam;
+    let to = toParam;
+    if (!from && !to) {
+      const now = new Date();
+      from = new Date(now.getTime() - 30 * 24 * 60 * 60 * 1000).toISOString();
+      to = new Date(now.getTime() + 90 * 24 * 60 * 60 * 1000).toISOString();
+    }
+
+    const query = listEventsQuerySchema.parse({ from, to });
 
     const where: Prisma.EventWhereInput =
       query.from && query.to

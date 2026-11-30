@@ -19,6 +19,7 @@ export default async function DevicesPage() {
     prisma.device.findMany({
       include: deviceWithOwner,
       orderBy: { name: 'asc' },
+      take: 200,
     }),
     prisma.user.findMany({
       where: { active: true },

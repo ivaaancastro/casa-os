@@ -53,19 +53,33 @@ export async function POST(request: NextRequest) {
 
   try {
     const now = new Date();
-    const events = await prisma.event.findMany({
-      where: {
-        reminderMinutes: { not: null },
-        start: {
-          gte: new Date(now.getTime() - LOOKBACK_DAYS * DAY_MS),
-          lte: new Date(now.getTime() + LOOKAHEAD_DAYS * DAY_MS),
+    const [events, allSubscriptions] = await Promise.all([
+      prisma.event.findMany({
+        where: {
+          reminderMinutes: { not: null },
+          start: {
+            gte: new Date(now.getTime() - LOOKBACK_DAYS * DAY_MS),
+            lte: new Date(now.getTime() + LOOKAHEAD_DAYS * DAY_MS),
+          },
         },
-      },
-      include: {
-        owner: { select: { id: true, name: true } },
-      },
-      orderBy: { start: 'asc' },
-    });
+        include: {
+          owner: { select: { id: true, name: true } },
+        },
+        orderBy: { start: 'asc' },
+      }),
+      prisma.pushSubscription.findMany({
+        where: { active: true },
+        select: {
+          id: true,
+          endpoint: true,
+          p256dh: true,
+          auth: true,
+          failureCount: true,
+          userId: true,
+          user: { select: { id: true, active: true } },
+        },
+      }),
+    ]);
 
     let eligibleDeliveries = 0;
     let sent = 0;
@@ -83,21 +97,13 @@ export async function POST(request: NextRequest) {
       }
 
       const targetUserId = reminderTargetUserId(event);
-      const subscriptions = await prisma.pushSubscription.findMany({
-        where: {
-          active: true,
-          user: targetUserId
-            ? { id: targetUserId, active: true }
-            : { active: true },
-        },
-        select: {
-          id: true,
-          endpoint: true,
-          p256dh: true,
-          auth: true,
-          failureCount: true,
-        },
-      });
+      const subscriptions = allSubscriptions
+        .filter((sub) => {
+          if (!sub.user?.active) return false;
+          if (targetUserId) return sub.userId === targetUserId;
+          return true;
+        })
+        .map(({ userId: _userId, user: _user, ...rest }) => rest);
 
       eligibleDeliveries += subscriptions.length;
       const payload = buildNotificationPayload(event, timeZone);

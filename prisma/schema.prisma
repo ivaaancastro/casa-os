@@ -61,6 +61,7 @@ model Account {
   user              User    @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@unique([provider, providerAccountId])
+  @@index([userId])
 }
 
 model Session {
@@ -69,6 +70,8 @@ model Session {
   userId       String
   expires      DateTime
   user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
 }
 
 model VerificationToken {
@@ -89,6 +92,11 @@ model Note {
   author    User     @relation(fields: [authorId], references: [id], onDelete: Cascade)
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
+
+  @@index([authorId])
+  @@index([type])
+  @@index([createdAt])
+  @@index([type, createdAt])
 }
 
 model Device {
@@ -104,6 +112,9 @@ model Device {
   owner     User?     @relation(fields: [ownerId], references: [id], onDelete: SetNull)
   createdAt DateTime  @default(now())
   updatedAt DateTime  @updatedAt
+
+  @@index([ownerId])
+  @@index([online])
 }
 
 model Event {
@@ -123,6 +134,10 @@ model Event {
   updatedAt          DateTime           @updatedAt
 
   @@index([start])
+  @@index([ownerId])
+  @@index([createdById])
+  @@index([reminderMinutes])
+  @@index([start, end])
 }
 
 model PushSubscription {
@@ -232,6 +247,7 @@ model VaultAccount {
 
   @@index([ownerId])
   @@index([updatedAt])
+  @@index([ownerId, updatedAt])
 }
 
 model VaultAccountKey {

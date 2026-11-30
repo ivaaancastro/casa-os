@@ -1,6 +1,7 @@
 'use client';
 
-import { NoteEditor } from './NoteEditor';
+import dynamic from 'next/dynamic';
+const NoteEditor = dynamic(() => import('./NoteEditor').then((m) => m.NoteEditor), { ssr: false, loading: () => <div className="flex flex-1 items-center justify-center text-sm text-ash">Cargando editor…</div> });
 import { NoteItem } from './NoteItem';
 import { FolderChips } from './FolderChips';
 import type { FolderFilter } from '@/lib/utils/note-filter';
