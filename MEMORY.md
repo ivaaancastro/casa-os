@@ -216,10 +216,10 @@ El merge del código **no** cierra una feature. La definición completa está en
 ### 👉 Foco actual
 
 **En producción:** <https://casa-os-mauve.vercel.app> (Vercel + Neon). CI de `main` verde.
-**En curso:** implementación de `rendimiento` (Fase 2 del roadmap de auditoría
-total) en rama `perf/rendimiento`.
-**Siguiente:** cierre documental tras merge. Última entrega: Seguridad operativa
-(PRs #65/#66, mergeados, CI verde).
+**En curso:** cierre documental de `rendimiento` (Fase 2 del roadmap de
+auditoría total, PR de cierre en curso).
+**Siguiente:** simplificación no-admin (Fase 3) tras merge del cierre. Última
+entrega: Rendimiento (PR #67, mergeado, CI verde).
 
 ## Registro de features
 
@@ -258,6 +258,7 @@ total) en rama `perf/rendimiento`.
 | feat | Contraseñas + Face ID (renombrado, arreglo iPhone, login biométrico) | — (rama `feat/contrasenas-y-faceid`) | — | En rama, pendiente de merge/deploy | [`cierre`](specs/contrasenas-y-faceid/cierre.md) |
 | fix | Accesibilidad y copy quick wins (zoom, gramática, naming, contraste, role=status) | #63 | `b8cabd7` | https://casa-os-mauve.vercel.app (deploy automático) | [`cierre`](specs/accesibilidad-quick-wins/cierre.md) |
 | fix | Seguridad operativa (rate limit DB, sanitización server, recovery bcrypt, passkey cookie, audit fix) | #65 | (squash) | https://casa-os-mauve.vercel.app (deploy automático) | [`cierre`](specs/seguridad-operativa/cierre.md) |
+| perf | Rendimiento (bundle, paginación, índices, N+1, memoización, cobertura) | #67 | `20b051e` | https://casa-os-mauve.vercel.app (deploy automático) | [`cierre`](specs/rendimiento/cierre.md) |
 
 ## Notas técnicas
 
