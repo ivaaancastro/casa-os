@@ -1,7 +1,7 @@
 import type { NextRequest } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { jsonNoStore } from '@/lib/api-response';
-import { getClientIp } from '@/lib/auth-events';
+import { getClientIp, hashIp } from '@/lib/auth-events';
 import { requireVaultAccess } from '@/lib/vault/access';
 import { logVaultEvent } from '@/lib/vault/audit';
 import { NONCE_BYTES } from '@/lib/vault/constants';
@@ -109,22 +109,27 @@ export async function PUT(request: NextRequest, { params }: RouteContext) {
       targetId: account.id,
       ip,
     });
-    for (const userId of changes.added) {
-      await logVaultEvent({
-        userId: user.id,
-        actorId: user.id,
-        action: 'SHARE_GRANTED',
-        targetId: userId,
-        ip,
+    const ipHash = hashIp(ip);
+    if (changes.added.length > 0) {
+      await prisma.vaultEvent.createMany({
+        data: changes.added.map((userId) => ({
+          userId: user.id,
+          actorId: user.id,
+          action: 'SHARE_GRANTED',
+          targetId: userId,
+          ipHash,
+        })),
       });
     }
-    for (const userId of changes.removed) {
-      await logVaultEvent({
-        userId: user.id,
-        actorId: user.id,
-        action: 'SHARE_REVOKED',
-        targetId: userId,
-        ip,
+    if (changes.removed.length > 0) {
+      await prisma.vaultEvent.createMany({
+        data: changes.removed.map((userId) => ({
+          userId: user.id,
+          actorId: user.id,
+          action: 'SHARE_REVOKED',
+          targetId: userId,
+          ipHash,
+        })),
       });
     }
 

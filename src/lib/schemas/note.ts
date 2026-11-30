@@ -41,6 +41,11 @@ export const listNotesSchema = z.object({
     .enum(['true', 'false'])
     .transform((val) => val === 'true')
     .optional(),
+  take: z
+    .string()
+    .optional()
+    .transform((v) => (v ? Math.min(Math.max(parseInt(v, 10) || 100, 1), 500) : 100)),
+  cursor: z.string().optional(),
 });
 
 export type CreateNoteInput = z.infer<typeof createNoteSchema>;

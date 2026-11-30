@@ -10,17 +10,27 @@ import {
   ownerExists,
 } from '@/lib/devices';
 
-export async function GET() {
+export async function GET(request: NextRequest) {
   const auth = await requireUser();
   if (auth.response) return auth.response;
 
   try {
+    const { searchParams } = new URL(request.url);
+    const take = Math.min(Math.max(parseInt(searchParams.get('take') ?? '200', 10) || 200, 1), 500);
+    const cursor = searchParams.get('cursor') ?? undefined;
+
     const devices = await prisma.device.findMany({
       include: deviceWithOwner,
       orderBy: { name: 'asc' },
+      take: take + 1,
+      ...(cursor ? { cursor: { id: cursor }, skip: 1 } : {}),
     });
 
-    return NextResponse.json({ devices });
+    const hasMore = devices.length > take;
+    const page = hasMore ? devices.slice(0, take) : devices;
+    const nextCursor = hasMore ? page[page.length - 1]?.id ?? null : null;
+
+    return NextResponse.json({ devices: page, nextCursor });
   } catch {
     return NextResponse.json({ error: 'Error del servidor' }, { status: 500 });
   }

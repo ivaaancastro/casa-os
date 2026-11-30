@@ -16,6 +16,13 @@ y este proyecto se adhiere al [Versionado Semántico](https://semver.org/lang/es
   `enabled`); login a la app con Face ID/huella mediante passkeys
   (`AppPasskey`), registro en Perfil y botón en el login.
 
+- **Rendimiento (Fase 2)**: bundle `/notas` 255 → 92.5 kB (TipTap con
+  `next/dynamic`); diálogos pesados con `next/dynamic`; dispatch sin N+1;
+  dashboard con agregados; paginación defensiva en notes/devices/events;
+  rango por defecto en events; índices FK/composite (migración); `useIsMobile`
+  SSR-safe; memoización de toolbar/sharedProps; `testTimeout` y cobertura v8.
+  Spec: `specs/rendimiento/`.
+
 - **Seguridad operativa (Fase 1)**: rate limit de login persistente en BD
   (`LoginAttempt`); sanitización server-side de notas (`sanitize-html`);
   recovery codes con bcrypt; cookie de passkey con path `/`; timing seguro en

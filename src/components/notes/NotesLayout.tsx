@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useCallback, useEffect } from 'react';
+import { useState, useCallback, useEffect, useMemo } from 'react';
 import { useRouter } from 'next/navigation';
 import { filterNotes } from '@/lib/utils/note-filter';
 import type { FolderFilter } from '@/lib/utils/note-filter';
@@ -37,18 +37,18 @@ export function NotesLayout({ notes, currentUserId, currentUserRole }: NotesLayo
 
   const filteredNotes = filterNotes(notesState, { folder: activeFolder, query: searchQuery });
 
-  function handleSelectNote(id: string) {
+  const handleSelectNote = useCallback((id: string) => {
     setDraftNote(null);
     setSelectedNoteId(id);
-  }
+  }, []);
 
-  function handleFolderChange(folder: FolderFilter) {
+  const handleFolderChange = useCallback((folder: FolderFilter) => {
     setActiveFolder(folder);
     setDraftNote(null);
     setSelectedNoteId(null);
-  }
+  }, []);
 
-  function handleCreateNote() {
+  const handleCreateNote = useCallback(() => {
     const now = new Date();
     const draft: Note = {
       id: `draft-${Date.now()}`,
@@ -62,12 +62,12 @@ export function NotesLayout({ notes, currentUserId, currentUserRole }: NotesLayo
     };
     setDraftNote(draft);
     setSelectedNoteId(draft.id);
-  }
+  }, [activeFolder, currentUserId]);
 
-  function handleBack() {
+  const handleBack = useCallback(() => {
     setDraftNote(null);
     setSelectedNoteId(null);
-  }
+  }, []);
 
   const handleCreated = useCallback(
     (created: Note) => {
@@ -88,29 +88,55 @@ export function NotesLayout({ notes, currentUserId, currentUserRole }: NotesLayo
     []
   );
 
-  function handleDeleted() {
+  const handleDeleted = useCallback(() => {
     setDraftNote(null);
     setSelectedNoteId(null);
     router.refresh();
-  }
+  }, [router]);
 
-  const sharedProps = {
-    notes: notesState,
-    filteredNotes,
-    activeFolder,
-    onFolderChange: handleFolderChange,
-    selectedNoteId,
-    searchQuery,
-    onSearchChange: setSearchQuery,
-    onSelectNote: handleSelectNote,
-    onCreateNote: handleCreateNote,
-    editorNote,
-    currentUserId,
-    currentUserRole,
-    onDeleted: handleDeleted,
-    onCreated: handleCreated,
-    onNoteUpdated: handleNoteUpdated,
-  };
+  const sharedProps = useMemo(
+    () => ({
+      notes: notesState,
+      filteredNotes,
+      activeFolder,
+      onFolderChange: handleFolderChange,
+      selectedNoteId,
+      searchQuery,
+      onSearchChange: setSearchQuery,
+      onSelectNote: handleSelectNote,
+      onCreateNote: handleCreateNote,
+      editorNote,
+      currentUserId,
+      currentUserRole,
+      onDeleted: handleDeleted,
+      onCreated: handleCreated,
+      onNoteUpdated: handleNoteUpdated,
+    }),
+    [
+      notesState,
+      filteredNotes,
+      activeFolder,
+      selectedNoteId,
+      searchQuery,
+      editorNote,
+      currentUserId,
+      currentUserRole,
+      handleFolderChange,
+      handleSelectNote,
+      handleCreateNote,
+      handleDeleted,
+      handleCreated,
+      handleNoteUpdated,
+    ],
+  );
+
+  if (isMobile === null) {
+    return (
+      <div className="flex h-[100dvh] items-center justify-center" aria-busy="true">
+        <div className="h-8 w-8 animate-spin rounded-full border-2 border-mist border-t-accent" />
+      </div>
+    );
+  }
 
   if (isMobile) {
     return <NotesMobileView {...sharedProps} onBack={handleBack} />;

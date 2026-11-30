@@ -1,7 +1,7 @@
 'use client';
 
 import type { Editor } from '@tiptap/react';
-import { useState, useRef, useEffect } from 'react';
+import { useState, useRef, useEffect, memo } from 'react';
 
 interface ToolbarProps {
   editor: Editor | null;
@@ -58,7 +58,7 @@ function getBlockStyle(editor: Editor): string {
   return 'body';
 }
 
-export function Toolbar({ editor, compact = false }: ToolbarProps) {
+function ToolbarImpl({ editor, compact = false }: ToolbarProps) {
   const [showColors, setShowColors] = useState(false);
   const [showHighlights, setShowHighlights] = useState(false);
   const [showMore, setShowMore] = useState(false);
@@ -448,3 +448,5 @@ export function Toolbar({ editor, compact = false }: ToolbarProps) {
     </div>
   );
 }
+
+export const Toolbar = memo(ToolbarImpl);
