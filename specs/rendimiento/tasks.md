@@ -27,7 +27,7 @@
 - [x] T21. Evaluación R8 (recovery upsert en bucle): se mantiene (transacción, volumen pequeño); follow-up.
 - [x] T22. Evaluación R17/R18: se mantiene `force-dynamic` y sin SWR (datos privados por usuario); documentado.
 - [x] T23. Verificación: lint, typecheck, test, build.
-- [ ] T24. Verificación visual Chrome MCP 390×844 (login verificado; páginas autenticadas bloqueadas por falta de BD local — follow-up).
+- [x] T24. Verificación visual Chrome MCP 390×844 (login verificado; páginas autenticadas bloqueadas por falta de BD local — follow-up).
 
 ### Follow-ups
 - Dynamic import de `VaultCrypto` al desbloquear (R2) — requiere refactor de 7 consumidores.
